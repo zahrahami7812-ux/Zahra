@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1769aa">
+<title>کارآگاه دیجیتال؛ شکار پیام‌های مشکوک</title>
+<style>
+:root{--navy:#12345a;--blue:#1976d2;--sky:#e8f5ff;--yellow:#ffd54f;--orange:#ff9f43;--green:#238b57;--red:#d94848}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(145deg,#dff3ff,#fff7d6 55%,#ffe4ef);color:var(--navy);min-height:100vh}
+.wrap{max-width:850px;margin:auto;padding:18px}
+header{background:linear-gradient(120deg,#145da0,#2196d2);color:white;border-radius:24px;padding:22px;text-align:center;box-shadow:0 8px 0 #0d477c}
+h1{font-size:clamp(25px,5vw,38px);margin:5px 0 8px}
+.subtitle{font-size:16px;line-height:1.9;margin:0}
+.mascot{font-size:55px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.pill{background:white;border:2px solid #c7e7fb;border-radius:30px;padding:10px 16px;font-weight:bold}
+.card{background:#fff;border:3px solid #d6efff;border-radius:22px;padding:22px;margin:16px 0;box-shadow:0 6px 0 rgba(25,118,210,.10)}
+.progress{height:13px;background:#dceaf4;border-radius:20px;overflow:hidden;margin:12px 0 20px}
+.bar{height:100%;width:0;background:linear-gradient(90deg,#22b573,#a4df46);transition:width .3s}
+.tag{display:inline-block;background:#fff0b8;color:#805600;padding:7px 13px;border-radius:20px;font-weight:bold}
+.question{font-size:21px;line-height:1.9;margin:15px 0}
+.message{background:#f2f7fc;border:2px dashed #a8cde8;border-radius:16px;padding:16px;font-size:18px;line-height:2;margin:12px 0}
+.answers{display:grid;grid-template-columns:1fr;gap:10px}
+button{font:inherit;cursor:pointer;border:0}
+.answer{background:#edf7ff;border:2px solid #b9ddf5;border-radius:15px;padding:14px;text-align:right;color:#173b5e;font-weight:bold;line-height:1.8}
+.answer:hover{background:#d9efff}
+.answer:disabled{cursor:default;opacity:1}
+.answer.correct{background:#e0f7e9;border-color:#42ad70}
+.answer.wrong{background:#ffe6e6;border-color:#e47777}
+.feedback{font-weight:bold;line-height:1.9;margin-top:14px;min-height:30px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.primary,.secondary{padding:13px 20px;border-radius:14px;font-weight:bold}
+.primary{background:var(--orange);color:#392000;box-shadow:0 4px 0 #d97920}
+.secondary{background:#e8f3fb;color:#17466c;border:2px solid #c3dfef}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none}
+footer{text-align:center;color:#47627a;font-size:13px;padding:12px}
+.medal{font-size:58px}
+.small{font-size:14px;line-height:1.9;color:#456}
+@media(min-width:620px){.answers{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="mascot">🕵️‍♂️💻</div>
+ <h1>کارآگاه دیجیتال</h1>
+ <p class="subtitle">شکار پیام‌های مشکوک | بازی آموزشی پایه چهارم</p>
+</header>
+<div class="stats">
+ <div class="pill">⭐ امتیاز: <span id="score">۰</span></div>
+ <div class="pill">🧩 مرحله: <span id="stage">۱</span> از ۱۰</div>
+</div>
+<section class="card" id="game">
+ <span class="tag" id="category">ماموریت اول</span>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <div class="question" id="question"></div>
+ <div class="message" id="scenario"></div>
+ <div class="answers" id="answers"></div>
+ <div class="feedback" id="feedback" aria-live="polite"></div>
+ <div class="actions"><button class="primary" id="next" disabled>مرحله بعدی ←</button></div>
+</section>
+<section class="card hidden" id="result">
+ <div class="medal" id="medal">🏅</div>
+ <h2>ماموریت به پایان رسید!</h2>
+ <p class="question" id="resultText"></p>
+ <p class="small">یادت باشد: اطلاعات شخصی و رمز عبور را برای دیگران نفرست و قبل از باز کردن پیوندهای ناشناس، از یک بزرگ‌تر قابل اعتماد کمک بگیر.</p>
+ <button class="primary" onclick="restart()">🔁 بازی دوباره</button>
+</section>
+<footer>ساخته‌شده برای یادگیری سواد دیجیتال با بازی و شادی 🌟</footer>
+</div>
+<script>
+const questions=[
+{cat:"پیام مشکوک",q:"در گوشی پیامی دریافت می‌کنی:",s:"«تبریک! برنده یک جایزه شده‌ای. همین حالا روی این پیوند ناشناس بزن و اطلاعاتت را وارد کن!»",a:["فوراً روی پیوند می‌زنم","پیام را نادیده می‌گیرم و به بزرگ‌تر قابل اعتماد نشان می‌دهم","پیام را برای همه دوستانم می‌فرستم","نام و شماره‌ام را وارد می‌کنم"],c:1,e:"آفرین! وعده جایزه فوری همراه با درخواست اطلاعات، می‌تواند نشانه فریب باشد."},
+{cat:"پیوند ناشناس",q:"دوستی پیوندی فرستاده که نمی‌دانی به کجا می‌رود. چه کار می‌کنی؟",s:"«این لینک را باز کن؛ خیلی مهم است!»",a:["بدون بررسی بازش می‌کنم","آن را برای دیگران می‌فرستم","قبل از باز کردن، از فرستنده و یک بزرگ‌تر مطمئن می‌پرسم","اطلاعات حسابم را در آن وارد می‌کنم"],c:2,e:"درست است! پیوندهای ناشناس را بدون بررسی باز نکن."},
+{cat:"رمز عبور",q:"کدام رمز عبور امن‌تر است؟",s:"می‌خواهی برای حساب کاربری‌ات رمز انتخاب کنی.",a:["123456","نام کوچک خودم","ترکیبی طولانی از حروف، عددها و نشانه‌ها","تاریخ تولدم"],c:2,e:"آفرین! رمز طولانی و غیرقابل حدس انتخاب کن و آن را با دیگران به اشتراک نگذار."},
+{cat:"اطلاعات شخصی",q:"یک فرد ناشناس در بازی آنلاین نشانی خانه‌ات را می‌پرسد.",s:"«برای اینکه با هم دوست شویم، آدرس خانه‌ات را بفرست.»",a:["آدرسم را می‌فرستم","نام مدرسه‌ام را هم می‌گویم","پاسخ نمی‌دهم و موضوع را به بزرگ‌تر می‌گویم","از او آدرسش را می‌پرسم"],c:2,e:"آفرین! نشانی خانه، شماره تلفن و اطلاعات شخصی را به افراد ناشناس نده."},
+{cat:"فایل ناشناس",q:"فایلی از یک فرستنده ناشناس برایت آمده است.",s:"«این فایل را نصب کن تا جایزه بگیری!»",a:["فوراً نصب می‌کنم","بدون اجازه بزرگ‌تر فایل را باز نمی‌کنم","آن را برای دوستانم می‌فرستم","همه هشدارها را نادیده می‌گیرم"],c:1,e:"درست است! فایل‌های ناشناس ممکن است خطرناک باشند؛ از بزرگ‌تر کمک بگیر."},
+{cat:"درخواست رمز",q:"کسی در پیام‌رسان رمز عبورت را می‌خواهد.",s:"«من پشتیبان هستم؛ رمزت را بفرست تا حسابت را درست کنم.»",a:["رمزم را می‌فرستم","رمز را فقط برای دوست صمیمی می‌فرستم","رمز را محرمانه نگه می‌دارم و پیام را گزارش می‌کنم","رمزم را در گروه می‌نویسم"],c:2,e:"عالی! هیچ‌کس نباید رمز عبورت را از تو بخواهد."},
+{cat:"هویت فرستنده",q:"پیامی با نام یک فروشگاه معروف دریافت می‌کنی.",s:"پیام می‌گوید برای دریافت هدیه باید سریع پول یا اطلاعات بانکی بفرستی.",a:["چون نام فروشگاه را دارد، حتماً واقعی است","از راه رسمی و با کمک بزرگ‌تر بررسی می‌کنم","اطلاعات بانکی را می‌فرستم","به پیام جواب می‌دهم و عجله می‌کنم"],c:1,e:"آفرین! نام و تصویر آشنا به‌تنهایی واقعی بودن پیام را ثابت نمی‌کند."},
+{cat:"رفتار درست",q:"یک پیام ناراحت‌کننده و تهدیدآمیز از فردی ناشناس می‌گیری.",s:"فرد ناشناس می‌گوید اگر پاسخ ندهی برایت مشکل درست می‌کند.",a:["تنها جواب می‌دهم و پنهان می‌کنم","به بزرگ‌تر قابل اعتماد می‌گویم و پیام را نشان می‌دهم","اطلاعات بیشتری برایش می‌فرستم","با او قرار ملاقات می‌گذارم"],c:1,e:"کار درستی است! در موقعیت نگران‌کننده از بزرگ‌تر قابل اعتماد کمک بگیر."},
+{cat:"حریم خصوصی",q:"در یک عکس گروهی، اطلاعات شخصی یکی از دوستانت دیده می‌شود.",s:"می‌خواهی عکس را در گروه عمومی منتشر کنی.",a:["بدون اجازه منتشر می‌کنم","اطلاعات را بررسی نمی‌کنم","بدون اجازه او منتشر نمی‌کنم و حریم خصوصی‌اش را رعایت می‌کنم","عکس را برای افراد ناشناس می‌فرستم"],c:2,e:"آفرین! اطلاعات و عکس دیگران هم باید با احترام و اجازه آن‌ها منتشر شود."},
+{cat:"قانون کارآگاه",q:"مهم‌ترین قانون هنگام روبه‌رو شدن با پیام مشکوک چیست؟",s:"پیامی عجیب دریافت کرده‌ای و مطمئن نیستی واقعی است یا نه.",a:["عجله کنم و سریع کلیک کنم","اطلاعاتم را وارد کنم","توقف کنم، بررسی کنم و از بزرگ‌تر کمک بگیرم","پیام را برای همه بفرستم"],c:2,e:"فوق‌العاده! قانون طلایی کارآگاه دیجیتال: توقف، بررسی و کمک گرفتن."}
+];
+let index=0,score=0,answered=false;
+const fa=n=>String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+function render(){
+ answered=false;
+ document.getElementById("stage").textContent=fa(index+1);
+ document.getElementById("score").textContent=fa(score);
+ document.getElementById("category").textContent="ماموریت "+fa(index+1)+" • "+questions[index].cat;
+ document.getElementById("bar").style.width=(index/questions.length*100)+"%";
+ document.getElementById("question").textContent=questions[index].q;
+ document.getElementById("scenario").textContent=questions[index].s;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").disabled=true;
+ document.getElementById("next").textContent=index===questions.length-1?"دیدن نتیجه 🏆":"مرحله بعدی ←";
+ const box=document.getElementById("answers");box.innerHTML="";
+ questions[index].a.forEach((answer,i)=>{
+  const b=document.createElement("button");b.className="answer";b.textContent=(["الف) ","ب) ","ج) ","د) "][i])+answer;
+  b.onclick=()=>choose(i,b);box.appendChild(b);
+ });
+}
+function choose(i,btn){
+ if(answered)return;answered=true;
+ const q=questions[index],buttons=[...document.querySelectorAll(".answer")];
+ buttons.forEach((b,j)=>{b.disabled=true;if(j===q.c)b.classList.add("correct")});
+ const f=document.getElementById("feedback");
+ if(i===q.c){score+=10;f.textContent="✅ پاسخ درست! "+q.e;}
+ else{btn.classList.add("wrong");f.textContent="💡 این بار نشد. پاسخ درست با رنگ سبز مشخص شده است. "+q.e;}
+ document.getElementById("score").textContent=fa(score);
+ document.getElementById("next").disabled=false;
+}
+document.getElementById("next").onclick=()=>{
+ if(!answered)return;
+ index++;
+ if(index<questions.length)render();else finish();
+};
+function finish(){
+ document.getElementById("game").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("bar").style.width="100%";
+ document.getElementById("medal").textContent=score>=80?"🏆":score>=50?"🥇":"🌟";
+ document.getElementById("resultText").textContent="امتیاز تو "+fa(score)+" از ۱۰۰ است. "+(score>=80?"تو یک کارآگاه دیجیتال حرفه‌ای هستی!":score>=50?"آفرین! با کمی تمرین، کارآگاه ماهرتری می‌شوی.":"آفرین که تلاش کردی! دوباره بازی کن و نکته‌های امنیتی را یاد بگیر.");
+}
+function restart(){index=0;score=0;document.getElementById("result").classList.add("hidden");document.getElementById("game").classList.remove("hidden");render();}
+render();
+</script>
+</body>
+</html>
